@@ -1,0 +1,29 @@
+# DAN — minimal self-hosted docker-compose
+# See SELF_HOSTED.md for full documentation.
+#
+# Before launching:
+#   echo "JWT_SECRET=$(openssl rand -base64 48)" > .env
+#
+# Then:
+#   docker compose up -d
+
+services:
+  dan:
+    image: ignusvm/dan:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - dan-data:/app/data
+    environment:
+      - DATABASE_URL=file:/app/data/dan.db
+      - DEPLOYMENT_MODE=self_hosted
+      - JWT_SECRET=${JWT_SECRET}
+      - NEXT_PUBLIC_ASSET_BASE_URL=https://malevolentgods-dan-assets.s3.amazonaws.com
+      # Optional: set if behind a reverse proxy
+      # - APP_URL=https://dan.yourdomain.com
+      # Optional: set to 1 to skip the D&D 5e SRD seed (offline installs)
+      # - SKIP_SRD_SEED=0
+    restart: unless-stopped
+
+volumes:
+  dan-data:
